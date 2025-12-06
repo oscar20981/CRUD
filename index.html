@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Registro</title>
+
+    <!-- Bootstrap 5 CSS (CDN) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Opcional: Bootstrap Icons (CDN) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        /* Pequeños ajustes adicionales */
+        body {
+            background: #f8f9fa;
+        }
+
+        .card {
+            margin-top: 2rem;
+        }
+
+        table td,
+        table th {
+            vertical-align: middle;
+        }
+
+        .id-col {
+            width: 160px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h1 class="h4 mb-3">Registro de contactos</h1>
+
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-4">
+                        <label for="nombre" class="form-label">Nombre</label>
+                        <input type="text" id="nombre" class="form-control" placeholder="Nombre">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="apellido" class="form-label">Apellido</label>
+                        <input type="text" id="apellido" class="form-control" placeholder="Apellido">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="telefono" class="form-label">Teléfono</label>
+                        <input type="tel" id="telefono" class="form-control" placeholder="(+57) 000 000 000">
+                    </div>
+
+                    <div class="col-12 mt-2">
+                        <button id="btnGuardar" class="btn btn-primary me-2">
+                            <i class="bi bi-save2-fill"></i> Guardar
+                        </button>
+                        <button id="btnActualizar" class="btn btn-warning me-2 d-none">
+                            <i class="bi bi-pencil-fill"></i> Actualizar
+                        </button>
+                        <button id="btnLimpiar" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle"></i> Limpiar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Lista</h2>
+
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="id-col">ID</th>
+                                <th>Nombre</th>
+                                <th>Apellido</th>
+                                <th>Teléfono</th>
+                                <th class="text-end">Opciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="datos">
+                            <!-- Filas generadas por JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <footer class="text-muted small mt-3">
+            Hecho con Bootstrap 
+        </footer>
+    </div>
+
+    <!-- Tu JS original adaptado para usar utilidades de Bootstrap (d-none) y con botón Limpiar -->
+    <script>
+        let inpNombre = document.getElementById("nombre");
+        let inpApellido = document.getElementById("apellido");
+        let inpTelefono = document.getElementById("telefono");
+        let registro = [];
+        let idEnEdicion = null;
+
+        let btnGuardar = document.getElementById("btnGuardar");
+        let btnActualizar = document.getElementById("btnActualizar");
+        let btnLimpiar = document.getElementById("btnLimpiar");
+
+        btnGuardar.addEventListener("click", () => {
+            if (inpNombre.value.trim() === "") {
+                alert("Se requiere el nombre");
+            } else if (inpApellido.value.trim() === "") {
+                alert("Se requiere el apellido");
+            } else if (inpTelefono.value.trim() === "") {
+                alert("Se requiere el teléfono");
+            } else {
+                let data = {
+                    id: Date.now().toString(), // string para evitar confusiones con comparaciones
+                    nombre: inpNombre.value.trim(),
+                    apellido: inpApellido.value.trim(),
+                    telefono: inpTelefono.value.trim()
+                }
+                registro.push(data);
+                pintar();
+                limpiar();
+            }
+        });
+
+        btnActualizar.addEventListener("click", () => {
+            if (idEnEdicion !== null) {
+                actualizarRegistro(
+                    idEnEdicion,
+                    inpNombre.value.trim(),
+                    inpApellido.value.trim(),
+                    inpTelefono.value.trim()
+                );
+                // Restablecer botones y estado usando utilidades de Bootstrap
+                btnGuardar.classList.remove("d-none");
+                btnActualizar.classList.add("d-none");
+                idEnEdicion = null;
+            }
+        });
+
+        btnLimpiar.addEventListener("click", () => {
+            limpiar();
+            // Si estabas en edición, cancelar edición
+            idEnEdicion = null;
+            btnGuardar.classList.remove("d-none");
+            btnActualizar.classList.add("d-none");
+        });
+
+        function limpiar() {
+            inpNombre.value = "";
+            inpApellido.value = "";
+            inpTelefono.value = "";
+        }
+
+        function pintar() {
+            const tbody = document.getElementById("datos");
+            tbody.textContent = "";
+            registro.forEach((item, indice) => {
+                let tr = document.createElement("tr");
+                let tdId = document.createElement("td");
+                let tdNombre = document.createElement("td");
+                let tdApellido = document.createElement("td");
+                let tdTelefono = document.createElement("td");
+                let tdOpciones = document.createElement("td");
+
+                tdId.textContent = item.id;
+                tdNombre.textContent = item.nombre;
+                tdApellido.textContent = item.apellido;
+                tdTelefono.textContent = item.telefono;
+
+                // Botón editar
+                let btnEditar = document.createElement("button");
+                btnEditar.className = "btn btn-sm btn-outline-primary me-1";
+                btnEditar.innerHTML = '<i class="bi bi-pencil-fill"></i> Editar';
+                btnEditar.addEventListener("click", () => {
+                    inpNombre.value = item.nombre;
+                    inpApellido.value = item.apellido;
+                    inpTelefono.value = item.telefono;
+                    idEnEdicion = item.id;
+                    btnGuardar.classList.add("d-none");
+                    btnActualizar.classList.remove("d-none");
+                });
+
+                // Botón eliminar
+                let btnEliminar = document.createElement("button");
+                btnEliminar.className = "btn btn-sm btn-outline-danger";
+                btnEliminar.innerHTML = '<i class="bi bi-trash-fill"></i> Eliminar';
+                btnEliminar.addEventListener("click", () => {
+                    // Confirmación antes de borrar
+                    if (confirm("¿Eliminar este registro?")) {
+                        registro.splice(indice, 1);
+                        // Si eliminamos el que estaba en edición, cancelar la edición
+                        if (idEnEdicion === item.id) {
+                            idEnEdicion = null;
+                            btnGuardar.classList.remove("d-none");
+                            btnActualizar.classList.add("d-none");
+                            limpiar();
+                        }
+                        pintar();
+                    }
+                });
+
+                tdOpciones.className = "text-end";
+                tdOpciones.appendChild(btnEditar);
+                tdOpciones.appendChild(btnEliminar);
+
+                tr.appendChild(tdId);
+                tr.appendChild(tdNombre);
+                tr.appendChild(tdApellido);
+                tr.appendChild(tdTelefono);
+                tr.appendChild(tdOpciones);
+
+                tbody.appendChild(tr);
+            });
+        }
+
+        function actualizarRegistro(id, nuevoNombre, nuevoApellido, nuevoTelefono) {
+            for (let i = 0; i < registro.length; i++) {
+                if (registro[i].id === id) {
+                    registro[i].nombre = nuevoNombre;
+                    registro[i].apellido = nuevoApellido;
+                    registro[i].telefono = nuevoTelefono;
+                    break;
+                }
+            }
+            pintar();
+            limpiar();
+        }
+    </script>
+
+    <!-- Bootstrap JS Bundle (Popper incluido) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
